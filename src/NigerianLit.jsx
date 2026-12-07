@@ -1214,81 +1214,6 @@ const THEMES = [
   { id: "dark",       label: "Gray Black",  bg: "#2A2A2E", surface: "#363638", surface2: "#404044", border: "#4A4A50", border2: "#565660", dark: true  },
 ];
 
-function SplashScreen({ onEnter }) {
-  const trapRef = useFocusTrap(true);
-  const isMobile = useIsMobile();
-  return (
-    <div style={spl.overlay}>
-      <div ref={trapRef} style={spl.inner}>
-        <p style={spl.eyebrow}>Nigerian &amp; West African Literature Archive</p>
-        <h1 className="spl-title" style={spl.title}>Words That Shaped a World</h1>
-        <p className="spl-body" style={spl.body}>
-          These are the books that raised us. The ones your literature teacher slapped on the desk on the first day of term — from Achebe's Umuofia to Adichie's Lagos, voices that refused to be quiet. The ones you carried home, read cover to cover, and still remember like old friends.
-        </p>
-        <p className="spl-body" style={spl.body}>
-          It started with a <a href="https://x.com/mochievous/status/2044355352808796469" target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecorationLine: "underline", textUnderlineOffset: 3, fontWeight: 500 }}>tweet</a>. Over 300 Nigerians named every book they remembered from literature class. This is where those titles live now.
-        </p>
-        <p className="spl-body" style={spl.body}>
-          {isMobile
-            ? "A playlist is here if you want it — music chosen to sit beside these books, not above them. Tap the speaker to begin."
-            : "A playlist plays while you browse — music chosen to sit beside these books, not above them."}
-        </p>
-        <button type="button" style={spl.enterBtn} onClick={onEnter}>
-          Enter the Archive
-        </button>
-      </div>
-    </div>
-  );
-}
-
-const spl = {
-  overlay: {
-    position: "fixed", inset: 0, zIndex: 200,
-    background: "var(--bg, #FAFAF8)",
-    display: "flex", alignItems: "center", justifyContent: "center",
-    padding: "40px 24px calc(40px + env(safe-area-inset-bottom, 0px))",
-    overflowY: "auto",
-  },
-  inner: {
-    maxWidth: 600,
-    width: "100%",
-    textAlign: "center",
-    display: "flex", flexDirection: "column", alignItems: "stretch", gap: 20,
-    padding: "8px 0",
-  },
-  eyebrow: {
-    fontFamily: "'Helvetica Neue', Arial, sans-serif",
-    fontSize: 11, letterSpacing: "0.12em", textTransform: "uppercase",
-    color: "var(--text-3, #525252)", margin: 0,
-  },
-  title: {
-    fontFamily: "'Georgia', 'Times New Roman', serif",
-    fontSize: 32, fontWeight: 400, lineHeight: 1.3,
-    color: "var(--text, #111)", margin: 0,
-  },
-  body: {
-    fontFamily: "'Georgia', 'Times New Roman', serif",
-    fontSize: 16, lineHeight: 1.75,
-    color: "var(--text-2, #444)", margin: "0 auto", maxWidth: 520,
-  },
-  enterBtn: {
-    marginTop: 12,
-    alignSelf: "center",
-    fontFamily: "'Helvetica Neue', Arial, sans-serif",
-    fontSize: 12, letterSpacing: "0.1em", textTransform: "uppercase",
-    background: "transparent",
-    color: "var(--text, #111)",
-    border: "1px solid var(--text, #111)",
-    borderRadius: 100,
-    padding: "14px 36px",
-    cursor: "pointer",
-    outline: "none",
-    WebkitTapHighlightColor: "transparent",
-    appearance: "none",
-    WebkitAppearance: "none",
-  },
-};
-
 export default function NigerianLit() {
   const [search, setSearch] = useState("");
   const [selectedGenre, setSelectedGenre] = useState("All");
@@ -1311,7 +1236,6 @@ export default function NigerianLit() {
   useEffect(() => { _soundEnabled = soundEnabled; }, [soundEnabled]);
   const [showAbout, setShowAbout] = useState(false);
   const [showRecommend, setShowRecommend] = useState(false);
-  const [showSplash, setShowSplash] = useState(!initialBook);
   const [savedBookIds, setSavedBookIds] = useState(() => readSavedBooks());
   const [showSavedOnly, setShowSavedOnly] = useState(false);
   const ytPlayerRef = useRef(null);
@@ -1341,7 +1265,7 @@ export default function NigerianLit() {
   }, [theme]);
 
   // The YouTube API is loaded only when music is actually wanted, so visitors
-  // who never enter the archive — or who have music off — are not handed
+  // who never interact with the page, or who have music off, are not handed
   // YouTube cookies on arrival.
   function loadYTApi() {
     return new Promise((resolve) => {
@@ -1364,19 +1288,33 @@ export default function NigerianLit() {
     if (!ytContainerRef.current) return;
     if (ytPlayerRef.current) { ytPlayerRef.current.playVideo(); return; }
     await loadYTApi();
-    if (!ytContainerRef.current || ytPlayerRef.current) return;
+    if (!ytContainerRef.current || ytPlayerRef.current || !_soundEnabled) return;
     ytPlayerRef.current = new window.YT.Player(ytContainerRef.current, {
       width: 1, height: 1,
       host: "https://www.youtube-nocookie.com",
       playerVars: { listType: "playlist", list: PLAYLIST_ID, autoplay: 1, controls: 0, loop: 1 },
-      events: { onReady: (e) => e.target.playVideo() },
+      events: { onReady: (e) => { if (_soundEnabled) e.target.playVideo(); } },
     });
   }
 
-  function handleEnter() {
-    setShowSplash(false);
-    if (soundEnabled) initYTPlayer();
-  }
+  // Browsers only allow music after the visitor interacts with the page. With no
+  // splash screen to click through, the playlist starts on the first tap, click
+  // or key press, and only for visitors who have sound on.
+  useEffect(() => {
+    if (!soundEnabled) return undefined;
+    const start = () => {
+      window.removeEventListener("pointerdown", start);
+      window.removeEventListener("keydown", start);
+      if (_soundEnabled) initYTPlayer();
+    };
+    window.addEventListener("pointerdown", start);
+    window.addEventListener("keydown", start);
+    return () => {
+      window.removeEventListener("pointerdown", start);
+      window.removeEventListener("keydown", start);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [soundEnabled]);
 
   // One control for everything audible — the playlist and the interface sounds.
   // The choice is stored, so a visitor who asks for quiet stays quiet on return
@@ -1468,7 +1406,7 @@ export default function NigerianLit() {
         <div style={s.headerInner}>
           <p style={s.eyebrow}>A Reading Archive</p>
           <h1 style={s.title}>Nigerian &amp; West African Literature</h1>
-          <p style={s.subtitle}>A living archive of the books, plays, and poems many of us first encountered in secondary school literature classes across Nigeria and West Africa. {books.length} essential works and counting.</p>
+          <p style={s.subtitle}>A living archive of the books, plays, and poems many of us first encountered in secondary school literature classes across Nigeria and West Africa. {books.length} essential works and counting. It started with a <a href="https://x.com/mochievous/status/2044355352808796469" target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecorationLine: "underline", textUnderlineOffset: 3 }}>tweet</a> where over 300 Nigerians named the books they remembered from literature class.</p>
         </div>
       </header>
 
@@ -1648,7 +1586,6 @@ export default function NigerianLit() {
       {showRecommend && <RecommendModal onClose={() => setShowRecommend(false)} onViewBook={handleSelectBook} />}
       <Toolbar theme={theme} onTheme={setTheme} soundEnabled={soundEnabled} onSound={toggleSound} onAbout={() => setShowAbout(true)} onRecommend={() => setShowRecommend(true)} />
       <div ref={ytContainerRef} style={{ position: "fixed", bottom: 0, right: 0, width: 1, height: 1, visibility: "hidden", pointerEvents: "none" }} />
-      {showSplash && <SplashScreen onEnter={handleEnter} />}
     </div>
   );
 }
@@ -2874,8 +2811,6 @@ const css = `
   @media (max-width: 480px) {
     .books-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
     .lit-controls { padding-left: 16px !important; padding-right: 16px !important; }
-    .spl-title { font-size: 24px !important; }
-    .spl-body { font-size: 14px !important; line-height: 1.6 !important; }
 
     [style*="padding: 52px 40px 44px"] { padding: 32px 16px 28px !important; }
     [style*="padding: 28px 40px 72px"] { padding: 20px 16px 48px !important; }
