@@ -2,7 +2,7 @@
 
 A living archive of Nigerian and West African literature texts many readers first encountered in secondary school literature classes.
 
-Live site: https://nigerian-lit.vercel.app
+Live site: https://nigerian-lit.pages.dev
 
 ## About
 
