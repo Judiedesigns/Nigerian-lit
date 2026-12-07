@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nigerian Lit Build Log</title>
+<meta name="description" content="How Nigerian Lit, the archive of books we read in Nigerian secondary school, is becoming a finished product during Uncommons: the goal, the plan, what shipped and what's next.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Nigerian Lit: the build log">
+<meta property="og:description" content="Turning the archive of books we read in school into a finished product. Goal, plan, what shipped, what's next.">
+<meta property="og:image" content="https://nigerian-lit.vercel.app/cover-1.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg">
+<style>
+/* VOICE everyday and proud: a student's progress report on their own project
+   IDEA a Nigerian school exercise book: sage cover with the Name/Subject/Class label, ruled pages, red margin, ticks
+   PICTURE a stack of school texts drawn on the cover, then a timeline ruler of shipped and planned work
+   COLOUR sage cover, paper white, ink green-black, terracotta red for the margin, ticks and "now"
+   TYPE Georgia for titles and the label (the site's own serif) + Helvetica Neue for text
+   LAYOUT cover: label + title left, book stack right; ruler full width; ruled pages below; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#f4f1e8,#12150e);--paper:light-dark(#fffefa,#1a1e14);--ink:light-dark(#1d2418,#e9ecdf);--soft:light-dark(#5d6653,#a9b29b);--cover:light-dark(#b8c4a0,#2a3221);--cover2:light-dark(#a6b48c,#222919);--rule:light-dark(#dde6ef,#262d20);--red:light-dark(#b9532f,#e58a62);--tint:light-dark(#eef2e4,#222a1a);--line:light-dark(#d8ddcc,#363f2c);--serif:Georgia,"Times New Roman",serif;--sans:"Helvetica Neue",Helvetica,Arial,sans-serif}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip}
+h1,h2,h3{font-family:var(--serif);font-weight:700;letter-spacing:-.02em;line-height:1.1;text-wrap:balance;margin:0}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1120px;margin:0 auto}
+.cover{background:var(--cover);color:var(--ink);background-image:repeating-linear-gradient(135deg,transparent 0 14px,color-mix(in srgb,var(--cover2) 55%,transparent) 14px 15px)}
+.top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(20px,4vw,56px);align-items:center}
+.tag{background:var(--paper);border:2px solid var(--ink);border-radius:10px;padding:6px 18px 10px;font-family:var(--serif);max-width:460px;box-shadow:4px 4px 0 var(--ink)}
+.tag div{display:flex;gap:10px;align-items:baseline;border-bottom:1.5px dotted var(--soft);padding:8px 0 4px}
+.tag div:last-child{border-bottom:0}
+.tag span{font-size:13px;color:var(--soft);font-style:italic;width:62px;flex:none}
+.tag b{font-size:17px;font-family:"Bradley Hand","Segoe Print","Comic Sans MS",cursive;font-weight:400;color:light-dark(#1f3f8f,#9db7ff)}
+h1{font-size:clamp(36px,5.2vw,56px);margin-top:26px}
+.lede{font-size:18px;max-width:54ch;margin:14px 0 0}
+.meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.pill{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;font-weight:600;font-size:15px;text-decoration:none;border:2px solid var(--ink)}
+.pill.solid{background:var(--ink);color:var(--bg)}
+.stackfig{position:relative;height:clamp(260px,32vw,360px)}
+.stackfig svg{position:absolute;inset:0;width:100%;height:100%}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:30px}
+.stat{background:var(--paper);border-radius:10px;padding:14px 16px}
+.stat b{display:block;font-family:var(--serif);font-size:clamp(28px,3.4vw,40px);line-height:1}
+.stat span{font-size:14px;color:var(--soft)}
+.ruler{margin-top:10px;background:var(--paper);border-radius:10px;padding:18px 18px 14px}
+.ruler h2{font-size:19px;margin-bottom:12px}
+.track{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;position:relative}
+.seg{border-radius:6px;padding:10px 9px;min-height:96px;display:flex;flex-direction:column;justify-content:space-between;font-size:13px;line-height:1.3}
+.seg b{font-size:14px}
+.done{background:var(--ink);color:var(--bg)}
+.now{background:var(--red);color:#fff;box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 30%,transparent)}
+.next{background:var(--tint);border:1.5px dashed var(--line)}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--soft);margin-top:12px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+nav.scroll{display:flex;gap:8px;overflow-x:auto;padding:12px max(5vw,16px);background:var(--bg);border-bottom:1px solid var(--line)}
+nav.scroll a{flex:none;text-decoration:none;font-size:14px;font-weight:600;padding:9px 15px;border-radius:999px;background:var(--paper);border:1px solid var(--line)}
+nav.scroll a:hover{border-color:var(--ink)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5;justify-content:center}}
+.page{background:var(--paper);background-image:linear-gradient(var(--rule) 1px,transparent 1px);background-size:100% 32px;background-position:0 20px;border-radius:6px;padding:30px clamp(18px,4vw,48px) 30px clamp(30px,6vw,72px);margin-bottom:28px;position:relative;box-shadow:0 1px 0 var(--line),0 10px 24px -18px rgba(0,0,0,.35)}
+.page::before{content:"";position:absolute;top:0;bottom:0;left:clamp(16px,4.2vw,52px);border-left:2px solid var(--red);opacity:.7}
+.page h2{font-size:clamp(28px,3.4vw,36px);margin-bottom:6px}
+.page .sub{color:var(--soft);margin:0 0 20px;max-width:68ch}
+.page h3{font-size:20px;margin:26px 0 8px}
+.goal{font-family:var(--serif);font-size:clamp(21px,2.5vw,27px);line-height:1.35;margin:0 0 18px;max-width:40ch}
+ul.tick{list-style:none;padding:0;margin:0}
+ul.tick li{padding-left:30px;position:relative;margin:7px 0;max-width:72ch}
+ul.tick li::before{content:"";position:absolute;left:5px;top:6px;width:7px;height:13px;border:solid var(--red);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.proof{background:var(--tint);border-radius:8px;padding:16px 18px;margin-top:22px;font-weight:600;max-width:72ch}
+.months{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+.month{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.month .n{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--ink);color:var(--bg);font-family:var(--serif);font-weight:700;font-size:18px}
+.month.cur .n{background:var(--red);color:#fff}
+.month h3{margin:12px 0 6px;font-size:19px}
+.month p{margin:0;font-size:15px}
+.phase{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;padding:18px 0;border-top:1px solid var(--line)}
+.phase:first-of-type{border-top:0}
+.phase .when{font-family:var(--serif);font-weight:700;font-size:18px;line-height:1.2}
+.phase .when span{display:block;font-family:var(--sans);font-weight:400;font-size:14px;color:var(--soft);margin-top:4px}
+.phase h3{margin:0 0 6px}
+.posts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
+.post{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:16px 18px;display:flex;flex-direction:column}
+.post .who{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.post .av{width:38px;height:38px;border-radius:50%;background:var(--cover);display:grid;place-items:center;font-family:var(--serif);font-weight:700}
+.post .who b{display:block;font-size:15px}
+.post .who small{color:var(--soft);font-size:13px}
+.post p{margin:0;white-space:pre-line;flex:1}
+.post footer{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;font-size:13px;color:var(--soft)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+button{font:600 15px var(--sans);min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{background:var(--ink);color:var(--bg)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button.ok{background:var(--red);border-color:var(--red);color:#fff}
+.meter{height:12px;border-radius:999px;background:var(--tint);overflow:hidden;margin:4px 0 18px;max-width:520px}
+.meter i{display:block;height:100%;background:var(--red);border-radius:999px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:11px 12px;border-bottom:1px solid var(--line)}
+th{font-weight:700;font-size:14px;color:var(--soft)}
+td:first-child{font-weight:600}
+.badge{display:inline-block;white-space:nowrap;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px}
+.badge.no{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red)}
+.badge.half{background:color-mix(in srgb,#c89020 20%,transparent);color:light-dark(#8a6210,#e6b850)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.note{background:var(--tint);border-radius:10px;padding:18px 20px}
+.note h3{margin-top:0}
+ol.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:10px}
+ol.steps li{counter-increment:s;display:flex;gap:14px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+ol.steps li::before{content:counter(s);flex:none;width:32px;height:32px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-family:var(--serif);font-weight:700}
+.small{font-size:14px;color:var(--soft)}
+footer.end{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 48px}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}.stackfig{height:210px;order:-1}.track{grid-template-columns:repeat(4,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;text-align:right}.stack td::before{content:attr(data-l);font-weight:700;color:var(--soft);text-align:left}.track{grid-template-columns:repeat(2,minmax(0,1fr))}.phase{grid-template-columns:minmax(0,1fr);gap:6px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band cover">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <div class="tag" aria-label="Exercise book label">
+          <div><span>Name</span><b>Nigerian Lit</b></div>
+          <div><span>Subject</span><b>Uncommons build log</b></div>
+          <div><span>Class</span><b>Dec 2026 to Mar 2027</b></div>
+        </div>
+        <h1>The books we read in school, made into a finished product</h1>
+        <p class="lede">The archive went viral. Now it gets finished: open the link, find your JS1 book in seconds, and add the ones we're missing.</p>
+        <div class="meta">
+          <a class="pill solid" href="/">Open the archive</a>
+          <a class="pill" href="https://github.com/Judiedesigns/Nigerian-lit">Code on GitHub</a>
+        </div>
+      </div>
+      <div class="stackfig" aria-hidden="true"><svg id="books"></svg></div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b>123</b><span>books in the archive</span></div>
+      <div class="stat"><b>17 of 19</b><span>most-requested titles added</span></div>
+      <div class="stat"><b>8</b><span>Nigerian stores linked</span></div>
+      <div class="stat"><b>0 of 7</b><span>Month 1 items done</span></div>
+    </div>
+
+    <div class="ruler">
+      <h2>From launch to finished product</h2>
+      <div class="track" id="track"></div>
+      <div class="key"><span><i style="background:var(--ink)"></i>Shipped</span><span><i style="background:var(--red)"></i>Now</span><span><i style="background:var(--tint);border:1px dashed var(--line)"></i>Planned</span><span>Last updated 7 December 2026</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#goal">Goal</a><a href="#plan">Plan</a><a href="#done">What we did</a><a href="#posts">Posts to share</a><a href="#status">Where we stand</a><a href="#decisions">Decisions</a><a href="#how">How we work</a><a href="#learn">Learnings</a><a href="#next">Next steps</a>
+</nav>
+
+<main class="band"><div class="wrap">
+
+<section class="page" id="goal">
+  <h2>The goal</h2>
+  <p class="sub">One finished site I'd put my name on. Not growth hacks: the thing a judge opens and actually uses.</p>
+  <p class="goal">An archive of the books many of us first read in Nigerian secondary school, with the forgotten school texts as the hero.</p>
+  <h3>What "finished" means</h3>
+  <ul class="tick">
+    <li>No splash page in front of the archive. Open the link and you're in.</li>
+    <li>Search is the front door.</li>
+    <li>Filters follow how readers think: school level, then genre, then decade.</li>
+    <li>Every title has its own page.</li>
+    <li>A way to add a book that credits whoever added it.</li>
+  </ul>
+  <p class="proof">How we'll prove it: titles in the archive, readers, titles opened and books contributed, plus one line on what a grant would buy. Tracking starts in Month 1, because you can't report what you never measured.</p>
+</section>
+
+<section class="page" id="plan">
+  <h2>The plan</h2>
+  <p class="sub">Four months. The 20 most-read books and the school-set texts get hand-written pages; the rest are generated from the data we already have.</p>
+  <div class="months" id="months"></div>
+  <p class="small" style="margin-top:14px">If Uncommons sets a demo date, the order may shift.</p>
+</section>
+
+<section class="page" id="done">
+  <h2>What we did</h2>
+  <p class="sub">From launch in May to the start of Uncommons in December. Most of it came straight from what readers asked for on X.</p>
+  <div id="phases"></div>
+</section>
+
+<section class="page" id="posts">
+  <h2>Posts to share</h2>
+  <p class="sub">Ready for X, each under 280 characters. Tap Copy, then paste. A screenshot or screen recording helps them travel further.</p>
+  <div class="filters" id="postFilters" role="group" aria-label="Filter posts"></div>
+  <div class="posts" id="postList"></div>
+</section>
+
+<section class="page" id="status">
+  <h2>Where we stand against Month 1</h2>
+  <p class="sub">Still missing from the requested list: The Trial of Jimmy Johnson and The Precious Child by Queen Okweshine.</p>
+  <div class="meter" aria-label="Month 1 progress"><i id="meterFill"></i></div>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Item</th><th>Status</th><th>Detail</th></tr></thead>
+    <tbody id="statusRows"></tbody>
+  </table></div>
+</section>
+
+<section class="page" id="decisions">
+  <h2>Decisions made</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Decision</th><th>When</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>Move hosting to Cloudflare</td><td>7 Dec 2026</td><td>Free image storage close to Nigerian readers (fixes blocked covers), a free database for tracking and contributions, per-book link previews and free analytics. Vercel's free plan also doesn't allow commercial use, and the site has affiliate links.</td></tr>
+      <tr><td>Custom domain later</td><td>7 Dec 2026</td><td>Will buy one. Until then the site uses a free Cloudflare address.</td></tr>
+      <tr><td>Keep old links alive</td><td>7 Dec 2026</td><td>Links are already shared on X and none should break. The old address will redirect once the new one is ready.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="page" id="how">
+  <h2>How we work</h2>
+  <ul class="tick">
+    <li><b>Fix what real readers hit first.</b> Every August change came from a reply on X, not a guess.</li>
+    <li><b>Measure before changing.</b> Books opened and searches that find nothing are the roadmap and the funder story.</li>
+    <li><b>Only verified links.</b> Buy links were checked book by book; weak sources were left out rather than guessed.</li>
+    <li><b>Rights first.</b> No book texts, PDFs or scans, only links to legitimate stores, publishers and library records.</li>
+    <li><b>Check before shipping.</b> Every update is checked and built before it goes live.</li>
+    <li><b>Keep shared links alive.</b> Never break a link people have already posted.</li>
+  </ul>
+</section>
+
+<section class="page" id="learn">
+  <h2>Learnings</h2>
+  <div class="grid2">
+    <div class="note">
+      <h3>From the viral thread</h3>
+      <ul class="tick">
+        <li>People use the site for nostalgia, discovery and as a shopping list: "a shopping list for my mini library."</li>
+        <li>They really want to add missing books, especially hard-to-find JS1 and SS titles.</li>
+        <li>"Nigerian &amp; West African Literature Archive" feels too broad. "The books we grew up reading in school" lands better.</li>
+      </ul>
+    </div>
+    <div class="note">
+      <h3>From Lagos Life</h3>
+      <ul class="tick">
+        <li>Opening the link is the product: no download, no door.</li>
+        <li>Light on data matters in Nigeria.</li>
+        <li>Be specific: the books we read in JS1, not "literature".</li>
+        <li>Show that other people are here: "1,240 people read this in school".</li>
+        <li>Give people something to post: an "I read this in JS1" card.</li>
+      </ul>
+    </div>
+  </div>
+  <h3>Risks to watch</h3>
+  <ul class="tick">
+    <li><b>People visit once.</b> Nostalgia brings people once; the weekly book drop is the answer to test.</li>
+    <li><b>Two audiences.</b> Adults remembering school, and teachers and students today. The front page speaks to the adults; school-level filters serve both.</li>
+    <li><b>Identity drift.</b> Foreign set texts like Wuthering Heights should be labelled so they don't blur the Nigerian focus.</li>
+    <li><b>Hard-to-find books are the treasure.</b> Mark them, and let readers share where they found copies.</li>
+  </ul>
+</section>
+
+<section class="page" id="next">
+  <h2>Next steps</h2>
+  <ol class="steps">
+    <li>Move the site to Cloudflare, keeping the old link alive.</li>
+    <li>Take out the splash screen so the archive opens straight away.</li>
+    <li>Start on search engine visibility: a proper page and preview for every book.</li>
+    <li>Add tracking: books opened and searches that find nothing.</li>
+    <li>Add "Not listed? Add it" to empty search results.</li>
+    <li>Add school level and decade to each book, then the filters.</li>
+  </ol>
+</section>
+
+</div></main>
+<footer class="end">Nigerian Lit is independent and community-built. It hosts no copyrighted book texts.</footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* cover picture: a stack of school texts, drawn to fit its box */
+const books=[["Eze Goes to School","#c0603a"],["One Week One Trouble","#2f5d8a"],["Ralia the Sugar Girl","#d9a23a"],["The Passport of Mallam Ilia","#3f6b3a"],["Things Fall Apart","#8a3a3a"],["Without a Silver Spoon","#5b4a7a"]];
+const svg=document.getElementById("books");
+const draw=()=>{
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+  const bw=Math.min(W*.86,360),x0=(W-bw)/2,bh=Math.min(44,(H-24)/books.length);
+  let out=`<ellipse cx="${W/2}" cy="${H-8}" rx="${bw*.55}" ry="8" fill="rgba(0,0,0,.18)"/>`;
+  books.forEach(([t,c],i)=>{
+    const y=H-14-(i+1)*bh,off=((i*37)%23-11)*(bw/360),w=bw-((i*29)%40);
+    const x=x0+off+(bw-w)/2,fs=Math.max(11,Math.min(15,bh*.36));
+    out+=`<g>
+      <rect x="${x}" y="${y}" width="${w}" height="${bh-3}" rx="3" fill="${c}"/>
+      <rect x="${x+w-14}" y="${y+3}" width="10" height="${bh-9}" rx="2" fill="#fffef6" opacity=".9"/>
+      <rect x="${x}" y="${y}" width="${w}" height="4" rx="2" fill="#fff" opacity=".22"/>
+      <rect x="${x+10}" y="${y+5}" width="3" height="${bh-13}" fill="#fff" opacity=".35"/>
+      <text x="${x+22}" y="${y+(bh-3)/2+fs*.35}" font-family="Georgia,serif" font-size="${fs}" font-weight="700" fill="#fffef6">${esc(t)}</text></g>`;
+  });
+  svg.innerHTML=out;
+};
+const ro=new ResizeObserver(draw);ro.observe(svg);
+
+const segs=[["done","May","Launch: archive, mobile, recommend form"],["done","Aug","Viral feedback: Nigerian stores, sharing, new books"],["done","Aug","Polish: sound, covers, save shelf"],["now","Dec","Uncommons kickoff: plan, Cloudflare"],["next","Month 1","Splash out, search, tracking, filters"],["next","Month 2","Book pages, weekly book drop"],["next","Month 3","Credited contributors, teachers"],["next","Month 4","Polish and funding proof"]];
+document.getElementById("track").innerHTML=segs.map(([c,w,t])=>`<div class="seg ${c}"><b>${esc(w)}</b><span>${esc(t)}</span></div>`).join("");
+
+const plan=[["Reading experience and measurement","Tracking (books opened, searches that find nothing). Remove the splash. Search up front. Filters: school level, genre, decade. \"Not listed? Add it\" on every empty search."],["Title pages and a rhythm","A real page for every book. Search across the full catalogue. One book or reader's note each week, sent to a short email list."],["Contributors","\"Added by\" and \"Recommended by\" credit. Teachers who add 5+ books get their own small page. Teachers add their class lists."],["Polish and funding proof","Clean up, then the numbers story for funders."]];
+document.getElementById("months").innerHTML=plan.map(([h,p],i)=>`<div class="month${i===0?" cur":""}"><span class="n">${i+1}</span><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join("");
+
+const phases=[["Launch","1–7 May 2026","The archive goes live",["Grid and list views, colour themes, music and sounds, a book pop-up with synopsis.","Works properly on Android and iPhone.","Every book cover audited and fixed.","A \"Recommend a book\" form that saves to a Google Sheet, with duplicate detection and confetti.","Link previews for sharing, and buy links with an affiliate disclosure."]],["Viral feedback","15–17 Aug 2026","Fixing what readers asked for on X",["Amazon doesn't deliver to Nigeria, so a Nigerian store is now the main buy button: Roving Heights, Sunshine Books, BuyBooks.NG, BookMarketNG, Accessible Publishers, Pacesetters, African Books Collective, Cassava Republic.","Every book got its own link and a Share button.","Requested books added: Hero's Welcome, The Adventures of Souza, The Second Chance, Dizzy Angel, The Worshippers, The Beggars' Strike.","One form for recommendations and problem reports; name is optional.","A footer that explains we host no copyrighted texts, with a rights-holder reporting path.","Code open-sourced with a README, contributing guide and code of conduct."]],["Polish","28 Aug 2026","Small things people kept mentioning",["Music and interface sounds separated, and the choice is remembered.","Covers are checked before showing, so no more wrong covers.","A Save button builds your own shelf on your device."]],["Kickoff","7 Dec 2026","Uncommons begins",["Goal and four-month plan set.","Site checked against Month 1.","Cloudflare chosen for hosting.","Lessons taken from Lagos Life."]]];
+document.getElementById("phases").innerHTML=phases.map(([t,d,h,items])=>`<div class="phase"><div class="when">${esc(t)}<span>${esc(d)}</span></div><div><h3>${esc(h)}</h3><ul class="tick">${items.map(i=>`<li>${esc(i)}</li>`).join("")}</ul></div></div>`).join("");
+
+const posts=[["Kickoff","Announce","I got into Uncommons 🎉 For the next few months I'm turning Nigerian Lit, the archive of books we read in secondary school, into a finished product.\n\nGoal: open the link, find your JS1 book in seconds, add the ones we're missing.\n\nnigerian-lit.vercel.app"],["Thread 1/5","Thread","A quick look at what Nigerian Lit has become since it went viral 🧵\n\nIt started as a list of the books we grew up reading in school: Eze Goes to School, One Week One Trouble, Ralia the Sugar Girl…"],["Thread 2/5","Thread","You told me Amazon doesn't deliver to Nigeria. So now every book points first to a Nigerian store: Roving Heights, Sunshine Books, BuyBooks.NG, Cassava Republic and more."],["Thread 3/5","Thread","You asked for missing books. Added so far: Hero's Welcome, The Adventures of Souza, The Second Chance, Dizzy Angel, The Worshippers, The Beggars' Strike. 123 books and counting."],["Thread 4/5","Thread","You wanted to share specific books. Every book now has its own link and a share button. Send your JS1 classmates the exact book."],["Thread 5/5","Thread","You can recommend a missing book or report a broken link right on the site, with no sign-up.\n\nNext up: search on the front page, filters by school level (JS1–SS3), and credit for everyone who adds a book."],["Small win","Short","Small fix, big difference: Nigerian Lit now remembers if you turned the music off 🔇 Thanks to everyone who asked."],["Small win","Short","Every book cover on Nigerian Lit is now checked before it shows, so no more wrong covers on the wrong books 📚"],["Small win","Short","You can now save books to your own shelf on Nigerian Lit. Build the list of every book you read in school."],["Help wanted","Short","Still looking for: The Trial of Jimmy Johnson and The Precious Child by Queen Okweshine. Did you read them in school? Tell me where you found a copy 👇"],["Weekly template","Template","Nigerian Lit, week [X] of Uncommons:\n\n✅ [what shipped]\n📚 [number] books in the archive\n🙏 Thanks to [@name] for suggesting [book]\n\nNext: [what's coming]\nnigerian-lit.vercel.app"]];
+const kinds=["All","Announce","Thread","Short","Template"];
+let kind="All";
+const fl=document.getElementById("postFilters"),list=document.getElementById("postList");
+const renderPosts=()=>{
+  fl.innerHTML=kinds.map(k=>`<button type="button" id="f-${k}" data-k="${k}" aria-pressed="${k===kind}">${k}</button>`).join("");
+  list.innerHTML=posts.map((p,i)=>[p,i]).filter(([p])=>kind==="All"||p[1]===kind).map(([[k,,t],i])=>`<article class="post"><div class="who"><span class="av">NL</span><div><b>Nigerian Lit</b><small>${esc(k)}</small></div></div><p>${esc(t)}</p><footer><span>${[...t].length} / 280</span><button type="button" id="copy-${i}" data-i="${i}">Copy</button></footer></article>`).join("");
+};
+renderPosts();
+fl.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;kind=b.dataset.k;renderPosts()});
+list.addEventListener("click",async e=>{
+  const b=e.target.closest("button");if(!b)return;
+  try{await navigator.clipboard.writeText(posts[+b.dataset.i][2]);b.textContent="Copied";b.classList.add("ok")}
+  catch{const sel=getSelection(),r=document.createRange();r.selectNodeContents(b.closest(".post").querySelector("p"));sel.removeAllRanges();sel.addRange(r);b.textContent="Selected"}
+  setTimeout(()=>{b.textContent="Copy";b.classList.remove("ok")},2000);
+});
+
+const status=[["Remove the splash","no","Not started","Shown on every visit, skipped only for shared book links."],["Search as the front door","no","Not started",""],["Tracking","no","Not started","Nothing is measured yet."],["School level filter","no","Not started","Each book needs a level added first."],["Decade filter","no","Not started","Years exist, so this one is easy."],["\"Not listed? Add it\"","no","Not started","Empty search only says \"No books match your filters\"."],["Covers that load in Nigeria","half","Partly","Most still come from Open Library; moving to our own storage on Cloudflare."]];
+document.getElementById("statusRows").innerHTML=status.map(([a,c,s,d])=>`<tr><td>${esc(a)}</td><td><span class="badge ${c}">${esc(s)}</span></td><td>${esc(d)}</td></tr>`).join("");
+const doneCount=status.filter(r=>r[1]==="yes").length;
+document.getElementById("meterFill").style.width=Math.max(2,doneCount/status.length*100)+"%";
+}
+</script>
+</body>
+</html>
