@@ -788,6 +788,9 @@ function AboutModal({ onClose }) {
         <p style={s.aboutModalBody}>
           I went through the responses, pulled out every title, and built this archive so they'd all live somewhere searchable and accessible. Every book links to where you can read or buy it.
         </p>
+        <p style={s.aboutModalBody}>
+          <strong>Why is Macbeth here?</strong> In Nigerian schools, Literature-in-English always mixed the two. The syllabus is split into African and non-African texts, so we read Achebe and Shakespeare in the same class. This archive keeps them together, the way we met them.
+        </p>
         <p style={s.aboutModalBody}>Made by <a href="https://mars-portfolio.figma.site/" target="_blank" rel="noopener noreferrer" className="mars-link" style={{color: "var(--text-2)", textDecoration: "none", fontWeight: 500}}>MARS</a>.</p>
       </div>
     </div>
