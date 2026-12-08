@@ -157,7 +157,7 @@ footer.end{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 48p
 </header>
 
 <nav class="scroll" aria-label="Sections">
-  <a href="#goal">Goal</a><a href="#plan">Plan</a><a href="#done">What we did</a><a href="#posts">Posts to share</a><a href="#status">Where we stand</a><a href="#decisions">Decisions</a><a href="#how">How we work</a><a href="#learn">Learnings</a><a href="#next">Next steps</a>
+  <a href="#goal">Goal</a><a href="#plan">Plan</a><a href="#done">What we did</a><a href="#posts">Posts to share</a><a href="#status">Where we stand</a><a href="#money">Money</a><a href="#decisions">Decisions</a><a href="#how">How we work</a><a href="#learn">Learnings</a><a href="#next">Next steps</a>
 </nav>
 
 <main class="band"><div class="wrap">
@@ -207,13 +207,27 @@ footer.end{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 48p
   </table></div>
 </section>
 
+<section class="page" id="money">
+  <h2>How it makes money</h2>
+  <p class="sub">The honest goal: cover costs and fund the time, then attract a grant. No ads, no paywalls.</p>
+  <div class="months">
+    <div class="month"><span class="n">1</span><h3>Nigerian store affiliates</h3><ul class="tick"><li>Check Jumia and Konga affiliate programmes</li><li>Ask the linked bookstores for referral deals</li><li>Track buy-button clicks to show what we send them</li><li>Swap in affiliate links and keep the disclosure current</li></ul></div>
+    <div class="month"><span class="n">2</span><h3>Tip jar</h3><ul class="tick"><li>Set up a Paystack or Selar page in naira</li><li>One quiet "Support the archive" line in the footer and About panel</li></ul></div>
+    <div class="month"><span class="n">3</span><h3>Publisher sponsorship</h3><ul class="tick"><li>Gather a month of numbers first</li><li>Make a one-page pitch</li><li>Approach publishers of listed books</li><li>Offer a labelled sponsored Book of the Week or book chat</li></ul></div>
+  </div>
+  <p class="small" style="margin-top:14px">Later: grant applications in Month 4, backed by the numbers.</p>
+</section>
+
 <section class="page" id="decisions">
   <h2>Decisions made</h2>
   <div class="scroll"><table class="stack">
     <thead><tr><th>Decision</th><th>When</th><th>Why</th></tr></thead>
     <tbody>
       <tr><td>Move hosting to Cloudflare (done: nigerian-lit.pages.dev)</td><td>7 Dec 2026</td><td>Free image storage close to Nigerian readers (fixes blocked covers), a free database for tracking and contributions, per-book link previews and free analytics. Vercel's free plan also doesn't allow commercial use, and the site has affiliate links.</td></tr>
-      <tr><td>Custom domain later</td><td>7 Dec 2026</td><td>Will buy one. Until then the site uses a free Cloudflare address.</td></tr>
+      <tr><td>Keep the name Nigerian Lit and the foreign books</td><td>7 Dec 2026</td><td>"Lit" is the school subject. The WAEC syllabus is split into African and non-African texts, so Achebe and Shakespeare were read in the same class.</td></tr>
+      <tr><td>Line under the name: X poll</td><td>8 Dec 2026</td><td>A: "The literature books we read growing up". B: "The literature books we grew up on".</td></tr>
+      <tr><td>Domain: likely nigerianlit.com</td><td>8 Dec 2026</td><td>Matches the name, no hyphen, about $11 a year at cost on Cloudflare. Cheap first-year domains renew high.</td></tr>
+      <tr><td>Money: affiliates, tip jar, sponsorship first</td><td>8 Dec 2026</td><td>Light to run and fits the site. No ads (slow on Nigerian data), no paywalls. Grants in Month 4 with the numbers.</td></tr>
       <tr><td>Keep old links alive</td><td>7 Dec 2026</td><td>Links are already shared on X and none should break. The old address will redirect once the new one is ready.</td></tr>
     </tbody>
   </table></div>
@@ -265,10 +279,14 @@ footer.end{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 48p
 <section class="page" id="next">
   <h2>Next steps</h2>
   <ol class="steps">
-    <li>Start on search engine visibility: a proper page and preview for every book.</li>
+    <li>Post the naming poll on X, then put the winning line on the site and Google listing.</li>
+    <li>Redirect the old Vercel link to the new address.</li>
+    <li>Buy nigerianlit.com, connect it to Cloudflare and update links.</li>
+    <li>Search engine visibility: a page and preview for every book, plus a sitemap.</li>
     <li>Add tracking: books opened and searches that find nothing.</li>
-    <li>Add "Not listed? Add it" to empty search results.</li>
+    <li>Search up front, with "Not listed? Add it" on empty results.</li>
     <li>Add school level and decade to each book, then the filters.</li>
+    <li>Fix the wrong cover on Akpan and the Smugglers.</li>
   </ol>
 </section>
 
@@ -306,7 +324,7 @@ document.getElementById("track").innerHTML=segs.map(([c,w,t])=>`<div class="seg 
 const plan=[["Reading experience and measurement","Tracking (books opened, searches that find nothing). Remove the splash. Search up front. Filters: school level, genre, decade. \"Not listed? Add it\" on every empty search."],["Title pages and a rhythm","A real page for every book. Search across the full catalogue. One book or reader's note each week, sent to a short email list."],["Contributors","\"Added by\" and \"Recommended by\" credit. Teachers who add 5+ books get their own small page. Teachers add their class lists."],["Polish and funding proof","Clean up, then the numbers story for funders."]];
 document.getElementById("months").innerHTML=plan.map(([h,p],i)=>`<div class="month${i===0?" cur":""}"><span class="n">${i+1}</span><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join("");
 
-const phases=[["Launch","1–7 May 2026","The archive goes live",["Grid and list views, colour themes, music and sounds, a book pop-up with synopsis.","Works properly on Android and iPhone.","Every book cover audited and fixed.","A \"Recommend a book\" form that saves to a Google Sheet, with duplicate detection and confetti.","Link previews for sharing, and buy links with an affiliate disclosure."]],["Viral feedback","15–17 Aug 2026","Fixing what readers asked for on X",["Amazon doesn't deliver to Nigeria, so a Nigerian store is now the main buy button: Roving Heights, Sunshine Books, BuyBooks.NG, BookMarketNG, Accessible Publishers, Pacesetters, African Books Collective, Cassava Republic.","Every book got its own link and a Share button.","Requested books added: Hero's Welcome, The Adventures of Souza, The Second Chance, Dizzy Angel, The Worshippers, The Beggars' Strike.","One form for recommendations and problem reports; name is optional.","A footer that explains we host no copyrighted texts, with a rights-holder reporting path.","Code open-sourced with a README, contributing guide and code of conduct."]],["Polish","28 Aug 2026","Small things people kept mentioning",["Music and interface sounds separated, and the choice is remembered.","Covers are checked before showing, so no more wrong covers.","A Save button builds your own shelf on your device."]],["Kickoff","7 Dec 2026","Uncommons begins",["Goal and four-month plan set.","Site checked against Month 1.","Moved hosting to Cloudflare: nigerian-lit.pages.dev.","Lessons taken from Lagos Life."]]];
+const phases=[["Launch","1–7 May 2026","The archive goes live",["Grid and list views, colour themes, music and sounds, a book pop-up with synopsis.","Works properly on Android and iPhone.","Every book cover audited and fixed.","A \"Recommend a book\" form that saves to a Google Sheet, with duplicate detection and confetti.","Link previews for sharing, and buy links with an affiliate disclosure."]],["Viral feedback","15–17 Aug 2026","Fixing what readers asked for on X",["Amazon doesn't deliver to Nigeria, so a Nigerian store is now the main buy button: Roving Heights, Sunshine Books, BuyBooks.NG, BookMarketNG, Accessible Publishers, Pacesetters, African Books Collective, Cassava Republic.","Every book got its own link and a Share button.","Requested books added: Hero's Welcome, The Adventures of Souza, The Second Chance, Dizzy Angel, The Worshippers, The Beggars' Strike.","One form for recommendations and problem reports; name is optional.","A footer that explains we host no copyrighted texts, with a rights-holder reporting path.","Code open-sourced with a README, contributing guide and code of conduct."]],["Polish","28 Aug 2026","Small things people kept mentioning",["Music and interface sounds separated, and the choice is remembered.","Covers are checked before showing, so no more wrong covers.","A Save button builds your own shelf on your device."]],["Kickoff","7 Dec 2026","Uncommons begins",["Goal and four-month plan set.","Site checked against Month 1.","Moved hosting to Cloudflare: nigerian-lit.pages.dev.","Lessons taken from Lagos Life.","This build log published as a public page."]],["First Month 1 work","7–8 Dec 2026","Opening the door",["Splash screen removed: the archive opens straight away, with the origin tweet as one line under the title.","Music starts on the first tap or key press, only for visitors with sound on.","\"Why is Macbeth here?\" added to the About panel.","Book count corrected to 114, about 22 of them non-African set texts.","Name settled: Nigerian Lit, with the line under it going to an X poll.","Domain shortlisted: nigerianlit.com.","Money plan set: affiliate links, tip jar, publisher sponsorship."]]];
 document.getElementById("phases").innerHTML=phases.map(([t,d,h,items])=>`<div class="phase"><div class="when">${esc(t)}<span>${esc(d)}</span></div><div><h3>${esc(h)}</h3><ul class="tick">${items.map(i=>`<li>${esc(i)}</li>`).join("")}</ul></div></div>`).join("");
 
 const posts=[["Kickoff","Announce","I got into Uncommons 🎉 For the next few months I'm turning Nigerian Lit, the archive of books we read in secondary school, into a finished product.\n\nGoal: open the link, find your JS1 book in seconds, add the ones we're missing.\n\nnigerian-lit.pages.dev"],["Thread 1/5","Thread","A quick look at what Nigerian Lit has become since it went viral 🧵\n\nIt started as a list of the books we grew up reading in school: Eze Goes to School, One Week One Trouble, Ralia the Sugar Girl…"],["Thread 2/5","Thread","You told me Amazon doesn't deliver to Nigeria. So now every book points first to a Nigerian store: Roving Heights, Sunshine Books, BuyBooks.NG, Cassava Republic and more."],["Thread 3/5","Thread","You asked for missing books. Added so far: Hero's Welcome, The Adventures of Souza, The Second Chance, Dizzy Angel, The Worshippers, The Beggars' Strike. 114 books and counting."],["Thread 4/5","Thread","You wanted to share specific books. Every book now has its own link and a share button. Send your JS1 classmates the exact book."],["Thread 5/5","Thread","You can recommend a missing book or report a broken link right on the site, with no sign-up.\n\nNext up: search on the front page, filters by school level (JS1–SS3), and credit for everyone who adds a book."],["Small win","Short","Small fix, big difference: Nigerian Lit now remembers if you turned the music off 🔇 Thanks to everyone who asked."],["Small win","Short","Every book cover on Nigerian Lit is now checked before it shows, so no more wrong covers on the wrong books 📚"],["Small win","Short","You can now save books to your own shelf on Nigerian Lit. Build the list of every book you read in school."],["Why Orwell is here","Short","Someone asked why Orwell and Shakespeare are on Nigerian Lit.\n\nBecause that's how we read them. The WAEC Literature syllabus is split into African and non-African texts, so Achebe and Shakespeare shared the same class.\n\nThe archive keeps them together."],["Help wanted","Short","Still looking for: The Trial of Jimmy Johnson and The Precious Child by Queen Okweshine. Did you read them in school? Tell me where you found a copy 👇"],["Weekly template","Template","Nigerian Lit, week [X] of Uncommons:\n\n✅ [what shipped]\n📚 [number] books in the archive\n🙏 Thanks to [@name] for suggesting [book]\n\nNext: [what's coming]\nnigerian-lit.pages.dev"]];
