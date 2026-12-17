@@ -1,3 +1,4 @@
+import { track } from "./track";
 import { useState, useMemo, useEffect, useRef } from "react";
 import { Check, ChevronDown, ChevronUp, Share2 } from "lucide-react";
 
@@ -1340,8 +1341,35 @@ export default function NigerianLit() {
 
   function handleSelectBook(book) {
     setSelectedBook(book);
-    if (book) history.replaceState(null, "", `?book=${book.id}`);
+    if (book) {
+      history.replaceState(null, "", `?book=${book.id}`);
+      track("open", book.id);
+    }
   }
+
+  // A shared ?book= link counts as an open too.
+  useEffect(() => {
+    if (initialBook) track("open", initialBook.id);
+  }, [initialBook]);
+
+  // Count searches that match no book at all (ignoring other filters), once the
+  // visitor stops typing, and only once per search per visit.
+  const reportedSearches = useRef(new Set());
+  useEffect(() => {
+    const query = search.trim().toLowerCase().replace(/\s+/g, " ");
+    if (query.length < 2) return undefined;
+    const timer = setTimeout(() => {
+      const found = books.some((book) =>
+        book.title.toLowerCase().includes(query) ||
+        book.author.toLowerCase().includes(query) ||
+        book.tags.some((tag) => tag.toLowerCase().includes(query)));
+      if (!found && !reportedSearches.current.has(query)) {
+        reportedSearches.current.add(query);
+        track("nosearch", query);
+      }
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, [search]);
 
   function handleCloseModal() {
     setSelectedBook(null);
